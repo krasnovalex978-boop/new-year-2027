@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#4a0f18" />
+  <title>С Новым годом</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Новый шрифт начального блока: Prata + Jost, а для открыток: Bad Script + Brygada 1918 + IBM Plex Mono -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Brygada+1918:ital,wght@0,400;0,500;1,400;1,500&family=Forum&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500&family=Prata&family=Yeseva+One&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css?v=12" />
+</head>
+<body data-variant="v1">
+  <!-- Фоновая карусель романтичных сцен (лавочка / прогулка / каток) -->
+  <div id="bgCarousel" class="bg-carousel" aria-hidden="true"></div>
+  <div class="bg-scrim" aria-hidden="true"></div>
+
+  <canvas id="snowCanvas" class="snow-canvas" aria-hidden="true"></canvas>
+  <canvas id="burstCanvas" class="burst-canvas" aria-hidden="true"></canvas>
+
+  <!-- Фоновая музыка (Last Christmas: просто положи файл assets/last-christmas.mp3) -->
+  <audio id="bgMusic" src="./assets/last-christmas.mp3" loop preload="auto"></audio>
+  <button type="button" id="musicToggle" class="music-toggle" aria-label="Включить или выключить музыку" title="Last Christmas">
+    <span class="music-bars" aria-hidden="true"><i></i><i></i><i></i></span>
+  </button>
+
+  <!-- Навигация для сравнения вариантов -->
+  <!-- Замёрзшее окно (только аккуратная подсказка протереть экран) -->
+  <div id="frostOverlay" class="frost-overlay" role="dialog" aria-label="Замёрзшее окно">
+    <canvas id="frostCanvas" class="frost-canvas"></canvas>
+    <div class="frost-hud" id="frostHud">
+      <div class="frost-hint-pill">
+        <span aria-hidden="true">✦</span>
+        <span id="frostHint">Потри пальцем по стеклу</span>
+      </div>
+      <div class="frost-progress-track" aria-hidden="true">
+        <div class="frost-progress-bar" id="frostProgressBar"></div>
+      </div>
+    </div>
+    <button type="button" id="frostSkip" class="frost-skip">Открыть сразу</button>
+  </div>
+
+  <main class="page">
+    <!-- ПОСТЕРНЫЙ HERO В ДУХЕ ПЕРВОГО СКРИНШОТА -->
+    <section class="hero reveal" id="heroSection">
+      <!-- Ретро-лампочки справа сверху -->
+      <div class="edison-group" aria-hidden="true">
+        <div class="edison e1"><span class="wire"></span><span class="cap"></span><span class="glass"></span></div>
+        <div class="edison e2"><span class="wire"></span><span class="cap"></span><span class="glass"></span></div>
+        <div class="edison e3"><span class="wire"></span><span class="cap"></span><span class="glass"></span></div>
+      </div>
+
+      <!-- Диагональная хвойная лента -->
+      <div class="sage-stripe" aria-hidden="true"></div>
+
+      <div class="poster-frame">
+        <div class="poster-top-meta">
+          <span class="poster-eyebrow" id="eyebrow">ДЕКАБРЬ · 2026</span>
+          <span class="poster-for">для <span id="recipientName">Имя</span></span>
+        </div>
+
+        <h1 class="poster-word-top" id="heroWordTop">С новым</h1>
+
+        <div class="poster-middle">
+          <p class="poster-side-note" id="heroSubtitle"></p>
+          <div class="tree-stage" id="treeStage">
+            <div class="tree-glow" aria-hidden="true"></div>
+            <div class="tree-lit-aura" aria-hidden="true"></div>
+            <img src="./assets/tree-cutout.png" alt="Новогодняя ёлка с тёплыми огоньками" class="hero-tree" />
+            <!-- Каскад огоньков (при нажатии «Обнять» зажигаются плавно сверху вниз) -->
+            <div class="tree-cascade" aria-hidden="true">
+              <span class="bulb-star" style="--row: 0; top: 10%; left: 50%;"></span>
+
+              <span class="cbulb" style="--row: 1; top: 24%; left: 48%;"></span>
+              <span class="cbulb" style="--row: 1; top: 28%; left: 43%;"></span>
+              <span class="cbulb" style="--row: 1; top: 29%; left: 56%;"></span>
+
+              <span class="cbulb" style="--row: 2; top: 38%; left: 41%;"></span>
+              <span class="cbulb" style="--row: 2; top: 41%; left: 51%;"></span>
+              <span class="cbulb" style="--row: 2; top: 39%; left: 60%;"></span>
+
+              <span class="cbulb" style="--row: 3; top: 50%; left: 34%;"></span>
+              <span class="cbulb" style="--row: 3; top: 53%; left: 45%;"></span>
+              <span class="cbulb" style="--row: 3; top: 51%; left: 57%;"></span>
+              <span class="cbulb" style="--row: 3; top: 54%; left: 67%;"></span>
+
+              <span class="cbulb" style="--row: 4; top: 64%; left: 30%;"></span>
+              <span class="cbulb" style="--row: 4; top: 66%; left: 41%;"></span>
+              <span class="cbulb" style="--row: 4; top: 63%; left: 53%;"></span>
+              <span class="cbulb" style="--row: 4; top: 66%; left: 64%;"></span>
+              <span class="cbulb" style="--row: 4; top: 69%; left: 72%;"></span>
+
+              <span class="cbulb" style="--row: 5; top: 77%; left: 26%;"></span>
+              <span class="cbulb" style="--row: 5; top: 79%; left: 38%;"></span>
+              <span class="cbulb" style="--row: 5; top: 77%; left: 50%;"></span>
+              <span class="cbulb" style="--row: 5; top: 80%; left: 62%;"></span>
+              <span class="cbulb" style="--row: 5; top: 78%; left: 73%;"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="poster-bottom-row">
+          <span class="poster-word-bottom" id="heroWordBottom">годом</span>
+          <span class="poster-year" aria-label="2027">
+            <span id="heroYearTop">20</span>
+            <span id="heroYearBottom">27</span>
+          </span>
+        </div>
+      </div>
+
+      <div class="streak-card" id="daysPill" hidden>
+        <div class="streak-flame" aria-hidden="true">
+          <svg viewBox="0 0 36 44" fill="none">
+            <defs>
+              <linearGradient id="flameOuter" x1="18" y1="2" x2="18" y2="42" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#ffe17d" />
+                <stop offset="52%" stop-color="#ff942e" />
+                <stop offset="100%" stop-color="#e34525" />
+              </linearGradient>
+              <linearGradient id="flameInner" x1="18" y1="16" x2="18" y2="40" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#fff9db" />
+                <stop offset="100%" stop-color="#ffc34d" />
+              </linearGradient>
+            </defs>
+            <path d="M19.5 2C19.5 2 22.8 9.2 18.6 15.2C17.2 17.2 14.8 18.5 14.8 18.5C14.8 18.5 14.6 14.4 11.4 11.6C11.4 11.6 4 19.6 4 27.6C4 35.8 10.2 42 18 42C25.8 42 32 35.8 32 27.2C32 17.2 24.4 8.6 19.5 2Z" fill="url(#flameOuter)" />
+            <path d="M18.6 18.5C18.6 18.5 24 23.2 24 29.8C24 34.4 21.3 38 18 38C14.7 38 12 34.4 12 29.8C12 26.2 14.4 23.4 15.8 22.2C15.8 22.2 16 24.8 17.6 25.4C19.2 26 18.6 18.5 18.6 18.5Z" fill="url(#flameInner)" />
+          </svg>
+        </div>
+        <div class="streak-meta">
+          <span class="streak-num" id="daysCount">0</span>
+          <span class="streak-label" id="daysText">дней знакомы</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Конверты -->
+    <section class="section" id="envelopesSection">
+      <div class="section-head reveal">
+        <h2 class="section-title" id="envelopesTitle"></h2>
+      </div>
+      <div class="envelopes-list" id="envelopesList"></div>
+    </section>
+
+    <!-- Скретч-купон -->
+    <section class="section" id="couponSection">
+      <div class="section-head reveal">
+        <h2 class="section-title" id="couponTitle"></h2>
+      </div>
+      <div class="coupon-stage">
+        <div class="coupon-card reveal" id="couponCard">
+          <div class="coupon-inner">
+            <p class="coupon-reward" id="couponReward"></p>
+          </div>
+          <canvas id="couponCanvas" class="coupon-canvas" aria-label="Сотри защитный слой"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Финальное письмо -->
+    <section class="section" id="letterSection">
+      <div class="letter-card note-paper reveal">
+        <span class="paper-deckle" aria-hidden="true"></span>
+        <div class="note-bow" aria-hidden="true">
+          <svg viewBox="0 0 88 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M44 21 C35 12, 16 10, 14 21 C12 31, 31 28, 44 23" />
+            <path d="M44 21 C53 12, 72 10, 74 21 C76 31, 57 28, 44 23" />
+            <path d="M44 22 C39 17, 39 27, 44 23 C49 27, 49 17, 44 22 Z" />
+            <path d="M42 25 C38 34, 33 41, 29 48" />
+            <path d="M46 25 C50 34, 56 41, 61 48" />
+            <path d="M22 20 C27 18, 34 19, 39 21" opacity="0.65" />
+            <path d="M66 20 C61 18, 54 19, 49 21" opacity="0.65" />
+          </svg>
+        </div>
+        <h2 class="note-script-title" id="letterTitle"></h2>
+        <div class="letter-body" id="letterBody"></div>
+        <p class="note-footer-line" id="letterSignature"></p>
+      </div>
+    </section>
+
+    <!-- Финал -->
+    <section class="section finale reveal">
+      <button type="button" class="hug-btn" id="hugBtn">
+        <span id="hugBtnText">Обнять меня</span>
+        <span aria-hidden="true">♡</span>
+      </button>
+    </section>
+  </main>
+
+  <!-- Выезжающая объёмная рука из левого нижнего угла экрана + большое сердечко вдаль -->
+  <div class="kiss-fx" id="kissFx" aria-hidden="true">
+    <canvas id="kissCanvas" class="kiss-canvas"></canvas>
+    <img
+      src="./assets/hand-kiss-cutout.png"
+      alt=""
+      class="kiss-hand-img"
+      id="kissHandImg"
+    />
+  </div>
+
+  <!-- Парящая ёлка прямо перед экраном при нажатии «Обнять меня» -->
+  <div class="float-tree-overlay" id="floatingTreeOverlay" hidden aria-hidden="true">
+    <div class="float-tree-backdrop" id="floatingTreeBackdrop"></div>
+    <div class="float-tree-content" id="floatingTreeContent">
+      <button type="button" class="float-tree-close" id="floatingTreeClose" aria-label="Закрыть">✕</button>
+      <div class="float-tree-levitate">
+        <div class="float-tree-stage">
+          <div class="tree-lit-aura" aria-hidden="true"></div>
+          <img src="./assets/tree-cutout.png" alt="Новогодняя ёлка" class="float-hero-tree" />
+          <div class="tree-cascade" aria-hidden="true">
+            <span class="bulb-star" style="--row: 0; top: 10%; left: 50%;"></span>
+
+            <span class="cbulb" style="--row: 1; top: 24%; left: 48%;"></span>
+            <span class="cbulb" style="--row: 1; top: 28%; left: 43%;"></span>
+            <span class="cbulb" style="--row: 1; top: 29%; left: 56%;"></span>
+
+            <span class="cbulb" style="--row: 2; top: 38%; left: 41%;"></span>
+            <span class="cbulb" style="--row: 2; top: 41%; left: 51%;"></span>
+            <span class="cbulb" style="--row: 2; top: 39%; left: 60%;"></span>
+
+            <span class="cbulb" style="--row: 3; top: 50%; left: 34%;"></span>
+            <span class="cbulb" style="--row: 3; top: 53%; left: 45%;"></span>
+            <span class="cbulb" style="--row: 3; top: 51%; left: 57%;"></span>
+            <span class="cbulb" style="--row: 3; top: 54%; left: 67%;"></span>
+
+            <span class="cbulb" style="--row: 4; top: 64%; left: 30%;"></span>
+            <span class="cbulb" style="--row: 4; top: 66%; left: 41%;"></span>
+            <span class="cbulb" style="--row: 4; top: 63%; left: 53%;"></span>
+            <span class="cbulb" style="--row: 4; top: 66%; left: 64%;"></span>
+            <span class="cbulb" style="--row: 4; top: 69%; left: 72%;"></span>
+
+            <span class="cbulb" style="--row: 5; top: 77%; left: 26%;"></span>
+            <span class="cbulb" style="--row: 5; top: 79%; left: 38%;"></span>
+            <span class="cbulb" style="--row: 5; top: 77%; left: 50%;"></span>
+            <span class="cbulb" style="--row: 5; top: 80%; left: 62%;"></span>
+            <span class="cbulb" style="--row: 5; top: 78%; left: 73%;"></span>
+          </div>
+        </div>
+        <div class="float-tree-shadow" aria-hidden="true"></div>
+      </div>
+      <p class="float-tree-caption" id="floatTreeCaption">Обнимаю крепко</p>
+    </div>
+  </div>
+
+  <!-- Модальное окно записки -->
+  <div class="modal-backdrop" id="noteModal" hidden aria-hidden="true">
+    <div class="modal-wrap">
+      <!-- Подвесная бирка, как на подарке -->
+      <div class="modal-hangtag" id="modalHangtag" aria-hidden="true">
+        <span class="hangtag-cord"></span>
+        <div class="hangtag-body">
+          <span class="hangtag-hole"></span>
+          <span class="hangtag-num" id="modalHangtagNum">I</span>
+        </div>
+      </div>
+
+      <span class="paper-deckle paper-deckle-modal" aria-hidden="true"></span>
+      <div class="modal-sheet note-paper" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+        <button type="button" class="modal-close" id="modalClose" aria-label="Закрыть">✕</button>
+        <div class="note-bow" aria-hidden="true">
+          <svg viewBox="0 0 88 52" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M44 21 C35 12, 16 10, 14 21 C12 31, 31 28, 44 23" />
+            <path d="M44 21 C53 12, 72 10, 74 21 C76 31, 57 28, 44 23" />
+            <path d="M44 22 C39 17, 39 27, 44 23 C49 27, 49 17, 44 22 Z" />
+            <path d="M42 25 C38 34, 33 41, 29 48" />
+            <path d="M46 25 C50 34, 56 41, 61 48" />
+          </svg>
+        </div>
+        <h3 class="note-script-title" id="modalTitle"></h3>
+        <figure class="modal-photo-wrap" id="modalPhotoWrap" hidden>
+          <img id="modalPhoto" src="" alt="" class="modal-photo" />
+          <figcaption id="modalPhotoCaption"></figcaption>
+        </figure>
+        <p class="modal-text" id="modalText"></p>
+        <div class="modal-footer">
+          <button type="button" class="modal-next" id="modalNext">Дальше →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./config.js?v=12"></script>
+  <script src="./card-engine.js?v=12"></script>
+</body>
+</html>
