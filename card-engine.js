@@ -873,39 +873,30 @@
   let musicStarted = false;
   let musicMutedByUser = false;
 
-  function fadeInMusic() {
-    if (!bgMusic) return;
-    bgMusic.volume = 0;
-    const targetVol = 0.42;
-    const step = () => {
-      if (bgMusic.paused) return;
-      if (bgMusic.volume < targetVol - 0.02) {
-        bgMusic.volume = Math.min(targetVol, bgMusic.volume + 0.025);
-        setTimeout(step, 80);
-      } else {
-        bgMusic.volume = targetVol;
-      }
-    };
-    step();
+  if (bgMusic) {
+    bgMusic.volume = 0.72;
   }
 
   function tryStartMusic() {
     if (!bgMusic || musicStarted || musicMutedByUser) return;
+    bgMusic.volume = 0.72;
     const p = bgMusic.play();
     if (p && typeof p.then === "function") {
       p.then(() => {
         musicStarted = true;
         musicToggle?.classList.add("is-playing");
-        fadeInMusic();
       }).catch(() => {
-        // Если файла ещё нет или браузер ждёт клика — тихо игнорируем
+        // Браузер на телефоне ждёт первого касания или файл last-christmas.mp3 ещё не добавлен
       });
     }
   }
 
-  // На iPhone звук разрешён только после первого касания экрана (когда она начинает стирать иней!)
-  ["pointerdown", "touchstart", "click"].forEach((ev) => {
-    document.addEventListener(ev, tryStartMusic, { passive: true });
+  // Пытаемся запустить сразу при загрузке (для ПК/браузеров с разрешённым автозапуском)
+  tryStartMusic();
+
+  // На iPhone/Android звук запускается в момент самого первого касания (когда начинает стирать иней)
+  ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach((ev) => {
+    window.addEventListener(ev, tryStartMusic, { capture: true, passive: true });
   });
 
   musicToggle?.addEventListener("click", (e) => {
@@ -913,10 +904,10 @@
     if (!bgMusic) return;
     if (bgMusic.paused) {
       musicMutedByUser = false;
+      bgMusic.volume = 0.72;
       bgMusic.play().then(() => {
         musicStarted = true;
         musicToggle.classList.add("is-playing");
-        fadeInMusic();
       }).catch(() => {});
     } else {
       musicMutedByUser = true;
