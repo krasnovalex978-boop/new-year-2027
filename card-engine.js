@@ -867,34 +867,60 @@
   initSnow();
   animateSnow();
 
-  /* ---------------- ФОНОВАЯ МУЗЫКА (Last Christmas) ---------------- */
+  /* ---------------- ФОНОВАЯ МУЗЫКА (Last Christmas — тихо и уютно на фоне) ---------------- */
   const bgMusic = document.getElementById("bgMusic");
   const musicToggle = document.getElementById("musicToggle");
+  const BG_VOLUME = 0.22;
   let musicStarted = false;
   let musicMutedByUser = false;
+  let audioCtx = null;
 
   if (bgMusic) {
-    bgMusic.volume = 0.72;
+    bgMusic.volume = BG_VOLUME;
+  }
+
+  // Web Audio GainNode снижает громкость даже на iPhone Safari (где audio.volume игнорируется)
+  function ensureQuietAudioGraph() {
+    if (audioCtx || !bgMusic) return;
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    try {
+      audioCtx = new AudioCtx();
+      const source = audioCtx.createMediaElementSource(bgMusic);
+      const gain = audioCtx.createGain();
+      gain.gain.value = BG_VOLUME;
+      source.connect(gain);
+      gain.connect(audioCtx.destination);
+      // При подключённом GainNode держим сам элемент на 1.0, чтобы не делить громкость дважды
+      bgMusic.volume = 1.0;
+    } catch (_) {
+      audioCtx = null;
+      bgMusic.volume = BG_VOLUME;
+    }
   }
 
   function tryStartMusic() {
     if (!bgMusic || musicStarted || musicMutedByUser) return;
-    bgMusic.volume = 0.72;
+    ensureQuietAudioGraph();
+    if (audioCtx && audioCtx.state === "suspended") {
+      audioCtx.resume().catch(() => {});
+    }
+    if (!audioCtx) bgMusic.volume = BG_VOLUME;
     const p = bgMusic.play();
     if (p && typeof p.then === "function") {
       p.then(() => {
         musicStarted = true;
         musicToggle?.classList.add("is-playing");
       }).catch(() => {
-        // Браузер на телефоне ждёт первого касания или файл last-christmas.mp3 ещё не добавлен
+        // Браузер на телефоне ждёт первого касания
       });
     }
   }
 
-  // Пытаемся запустить сразу при загрузке (для ПК/браузеров с разрешённым автозапуском)
+  // Пытаемся запустить сразу при загрузке
   tryStartMusic();
 
-  // На iPhone/Android звук запускается в момент самого первого касания (когда начинает стирать иней)
+  // На iPhone/Android звук запускается в момент самого первого касания
   ["pointerdown", "touchstart", "touchend", "click", "keydown"].forEach((ev) => {
     window.addEventListener(ev, tryStartMusic, { capture: true, passive: true });
   });
@@ -904,7 +930,11 @@
     if (!bgMusic) return;
     if (bgMusic.paused) {
       musicMutedByUser = false;
-      bgMusic.volume = 0.72;
+      ensureQuietAudioGraph();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      if (!audioCtx) bgMusic.volume = BG_VOLUME;
       bgMusic.play().then(() => {
         musicStarted = true;
         musicToggle.classList.add("is-playing");
