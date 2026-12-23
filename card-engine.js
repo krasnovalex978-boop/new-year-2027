@@ -870,7 +870,7 @@
   /* ---------------- ФОНОВАЯ МУЗЫКА (Last Christmas — тихо и уютно на фоне) ---------------- */
   const bgMusic = document.getElementById("bgMusic");
   const musicToggle = document.getElementById("musicToggle");
-  const BG_VOLUME = 0.22;
+  const BG_VOLUME = 0.07;
   let musicStarted = false;
   let musicMutedByUser = false;
   let audioCtx = null;
