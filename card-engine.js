@@ -463,8 +463,36 @@
     if (frostCleared) return;
     frostCleared = true;
     if (frostProgressBar) frostProgressBar.style.width = "100%";
+    spawnFrostMist();
     frostOverlay?.classList.add("cleared");
     document.body.classList.remove("locked");
+  }
+
+  // Мягкое облачко тающего инея при исчезновении экрана
+  function spawnFrostMist() {
+    const bc = document.getElementById("burstCanvas");
+    if (!bc) return;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    bc.width = w;
+    bc.height = h;
+    for (let i = 0; i < 42; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: -0.6 - Math.random() * 1.4,
+        gravity: -0.01,
+        drag: 0.99,
+        size: 8 + Math.random() * 16,
+        life: 0,
+        maxLife: 65 + Math.random() * 45,
+        color: Math.random() > 0.35 ? "rgba(255,252,246,0.72)" : "rgba(244,218,168,0.5)",
+        type: "dot",
+        rot: 0
+      });
+    }
+    ensureBurstLoop();
   }
 
   function resetFrost() {
@@ -1124,6 +1152,50 @@
   floatingReplay?.addEventListener("click", replayTreeLights);
   floatTreeStage?.addEventListener("click", replayTreeLights);
 
+  const fingerHeartOverlay = document.getElementById("fingerHeartOverlay");
+  let hugSequenceTimers = [];
+
+  function playFingerHeartThenTree(palette) {
+    if (!fingerHeartOverlay) {
+      igniteFloatingTree(palette);
+      return;
+    }
+    hugSequenceTimers.forEach(clearTimeout);
+    hugSequenceTimers = [];
+    closeFloatingTree();
+
+    fingerHeartOverlay.hidden = false;
+    fingerHeartOverlay.setAttribute("aria-hidden", "false");
+    fingerHeartOverlay.classList.remove("is-open", "is-leaving");
+    void fingerHeartOverlay.offsetWidth;
+    requestAnimationFrame(() => {
+      fingerHeartOverlay.classList.add("is-open");
+    });
+
+    // Небольшой всплеск мягких сердечек/искр в момент скрещивания пальцев
+    hugSequenceTimers.push(
+      setTimeout(() => {
+        spawnButtonBurst(window.innerWidth / 2, window.innerHeight * 0.36, palette);
+      }, 620)
+    );
+
+    // Плавно убираем жест сердечка и на то же место выводим горящую ёлку!
+    hugSequenceTimers.push(
+      setTimeout(() => {
+        fingerHeartOverlay.classList.add("is-leaving");
+      }, 1580)
+    );
+
+    hugSequenceTimers.push(
+      setTimeout(() => {
+        fingerHeartOverlay.classList.remove("is-open", "is-leaving");
+        fingerHeartOverlay.hidden = true;
+        fingerHeartOverlay.setAttribute("aria-hidden", "true");
+        igniteFloatingTree(palette);
+      }, 1980)
+    );
+  }
+
   hugBtn?.addEventListener("click", () => {
     const r = hugBtn.getBoundingClientRect();
     const ox = r.left + r.width / 2;
@@ -1133,14 +1205,14 @@
         ? ["#f4cf86", "#ffe9b8", "#f7ede1", "#d9828c", "#9da896"]
         : ["#9e0c14", "#c92a32", "#d8a556", "#f4d2c1"];
 
-    // 1) Сразу конфетти + сердечки от кнопки
+    // 1) Конфетти + сердечки от кнопки
     spawnButtonBurst(ox, oy, palette);
     if (hugResponse) hugResponse.hidden = false;
     setText("hugBtnText", "Обнять ещё раз");
 
-    // 2) В варианте 1 — НЕ скроллим вверх, а плавно выводим парящую ёлку прямо здесь!
+    // 2) Сначала в центре выезжает жест сердечка из пальцев, затем на этом же месте загорается ёлка!
     if (variant === "v1" && floatingOverlay) {
-      igniteFloatingTree(palette);
+      playFingerHeartThenTree(palette);
     }
   });
 

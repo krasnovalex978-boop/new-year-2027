@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#4a0f18" />
-  <title>С Новым годом</title>
+  <title>Для Сони — С Новым годом</title>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -13,7 +13,7 @@
     href="https://fonts.googleapis.com/css2?family=Bad+Script&family=Brygada+1918:ital,wght@0,400;0,500;1,400;1,500&family=Forum&family=IBM+Plex+Mono:wght@400;500&family=Jost:wght@300;400;500&family=Prata&family=Yeseva+One&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="style.css?v=15" />
+  <link rel="stylesheet" href="style.css?v=16" />
 </head>
 <body data-variant="v1">
   <!-- Фоновая карусель романтичных сцен (лавочка / прогулка / каток) -->
@@ -61,7 +61,7 @@
       <div class="poster-frame">
         <div class="poster-top-meta">
           <span class="poster-eyebrow" id="eyebrow">ДЕКАБРЬ · 2026</span>
-          <span class="poster-for">для <span id="recipientName">Имя</span></span>
+          <span class="poster-for">для <span id="recipientName">Сони</span></span>
         </div>
 
         <h1 class="poster-word-top" id="heroWordTop">С новым</h1>
@@ -202,6 +202,26 @@
     />
   </div>
 
+  <!-- Парящий жест сердечка из пальцев (показывается ПЕРВЫМ) → потом плавно загорается ёлка -->
+  <div class="finger-heart-overlay" id="fingerHeartOverlay" hidden aria-hidden="true">
+    <div class="fh-stage" id="fhStage">
+      <div class="fh-glow" aria-hidden="true"></div>
+      <div class="fh-heart-pop" aria-hidden="true">
+        <svg viewBox="0 0 32 30" fill="none">
+          <defs>
+            <radialGradient id="fhHeartGrad" cx="38%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ffd9e2" />
+              <stop offset="40%" stop-color="#eb364d" />
+              <stop offset="100%" stop-color="#9e0e22" />
+            </radialGradient>
+          </defs>
+          <path d="M16 28 C16 28 2 19.2 2 9.8 C2 4.9 5.8 1.5 10.2 1.5 C12.9 1.5 15 2.9 16 4.9 C17 2.9 19.1 1.5 21.8 1.5 C26.2 1.5 30 4.9 30 9.8 C30 19.2 16 28 16 28 Z" fill="url(#fhHeartGrad)" />
+        </svg>
+      </div>
+      <img src="./assets/finger-heart-cutout.png" alt="" class="fh-hand-img" />
+    </div>
+  </div>
+
   <!-- Парящая ёлка прямо перед экраном при нажатии «Обнять меня» -->
   <div class="float-tree-overlay" id="floatingTreeOverlay" hidden aria-hidden="true">
     <div class="float-tree-backdrop" id="floatingTreeBackdrop"></div>
@@ -283,7 +303,7 @@
     </div>
   </div>
 
-  <script src="./config.js?v=15"></script>
-  <script src="./card-engine.js?v=15"></script>
+  <script src="./config.js?v=16"></script>
+  <script src="./card-engine.js?v=16"></script>
 </body>
 </html>
